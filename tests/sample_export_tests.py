@@ -1,7 +1,10 @@
 """
 Unit tests for exporting Sample as a CSV or FCS file
 """
+import csv
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 import unittest
@@ -12,6 +15,20 @@ from flowkit import Sample
 
 class SampleExportTestCase(unittest.TestCase):
     """Tests for export CSV & FCS files from Sample objects"""
+    def test_csv_export_preserves_channel_labels(self):
+        labels = ['Plain', 'Signal, A', 'Peak "B"', 'Line\nbreak']
+        values = [[1.5, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]]
+        sample = Sample(np.array(values), sample_id='test', channel_labels=labels)
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'sample.csv'
+            sample.export(path, source='raw')
+            with path.open(newline='') as fh:
+                header, *rows = csv.reader(fh, strict=True)
+
+        self.assertEqual(header, labels)
+        self.assertEqual([[float(value) for value in row] for row in rows], values)
+
     def test_export_as_fcs(self):
         sample = test_comp_sample
 

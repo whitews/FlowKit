@@ -2,6 +2,7 @@
 Sample class
 """
 
+import csv
 from functools import total_ordering
 import flowio
 import os
@@ -1315,11 +1316,13 @@ class Sample(object):
         events = events[idx, :]
 
         if ext == '.csv':
+            header = io.StringIO()
+            csv.writer(header).writerow(self.pnn_labels)
             np.savetxt(
                 output_path,
                 events,
                 delimiter=',',
-                header=",".join(self.pnn_labels),
+                header=header.getvalue().removesuffix('\r\n'),
                 comments=''
             )
         elif ext == '.fcs':
